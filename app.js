@@ -407,30 +407,83 @@ function insertText(page, x, y, text = '') {
 }
 
 /* ---------------- trascinamento / ridimensionamento ---------------- */
+/* Un dito (o il mouse) sposta l'oggetto; due dita lo ridimensionano (pinch).
+ * Il secondo dito può anche cadere fuori dall'oggetto: viene agganciato al gesto in corso. */
+let gesture = null; // { o, pointers: Map, mode, ... }
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+function beginDragFrom(g, pt) {
+  g.mode = 'drag';
+  g.sx = pt.x; g.sy = pt.y; g.ox = g.o.x; g.oy = g.o.y;
+}
+
+function beginPinch(g) {
+  const [a, b] = [...g.pointers.values()];
+  const o = g.o;
+  g.mode = 'pinch';
+  g.moved = true;
+  g.d0 = Math.max(10, dist(a, b));
+  g.w0 = o.w; g.h0 = o.h; g.size0 = o.size;
+  g.cx = o.x + o.w / 2; g.cy = o.y + o.h / 2;
+}
+
+function addGesturePointer(e) {
+  const g = gesture;
+  g.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { g.o.el.setPointerCapture(e.pointerId); } catch {}
+  if (g.pointers.size === 2) beginPinch(g);
+}
+
 function startDrag(e, o) {
-  if (e.button !== 0) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
   if (o.el.classList.contains('editing')) return; // si sta scrivendo: lascia lavorare il cursore
   e.preventDefault();
   e.stopPropagation();
-  const wasSelected = state.selected === o;
+  if (gesture && gesture.o === o) { addGesturePointer(e); return; }
+  if (gesture) return;
+
+  const g = gesture = { o, pointers: new Map(), moved: false, wasSelected: state.selected === o };
   select(o);
   state.activePage = o.page;
   const s = state.scale, p = state.pages[o.page];
-  const sx = e.clientX, sy = e.clientY, ox = o.x, oy = o.y;
-  let moved = false;
+  g.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  beginDragFrom(g, g.pointers.get(e.pointerId));
   o.el.setPointerCapture(e.pointerId);
+
   const move = (ev) => {
-    const dx = (ev.clientX - sx) / s, dy = (ev.clientY - sy) / s;
-    if (Math.abs(dx) + Math.abs(dy) > 2 / s) moved = true;
-    o.x = Math.max(-o.w * 0.5, Math.min(ox + dx, p.vp1.width - o.w * 0.5));
-    o.y = Math.max(-o.h * 0.5, Math.min(oy + dy, p.vp1.height - o.h * 0.5));
-    layoutObject(o);
+    if (!g.pointers.has(ev.pointerId)) return;
+    g.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (g.mode === 'drag') {
+      const dx = (ev.clientX - g.sx) / s, dy = (ev.clientY - g.sy) / s;
+      if (Math.abs(dx) + Math.abs(dy) > 3 / s) g.moved = true;
+      o.x = Math.max(-o.w * 0.5, Math.min(g.ox + dx, p.vp1.width - o.w * 0.5));
+      o.y = Math.max(-o.h * 0.5, Math.min(g.oy + dy, p.vp1.height - o.h * 0.5));
+      layoutObject(o);
+    } else {
+      const [a, b] = [...g.pointers.values()];
+      const k = Math.max(0.1, Math.min(10, dist(a, b) / g.d0));
+      if (o.type === 'image') {
+        o.w = Math.max(10, g.w0 * k); o.h = o.w * g.h0 / g.w0;
+        o.x = g.cx - o.w / 2; o.y = g.cy - o.h / 2;
+        layoutObject(o);
+      } else {
+        o.size = Math.max(4, Math.min(120, g.size0 * k));
+        layoutObject(o); measureText(o);
+        o.x = g.cx - o.w / 2; o.y = g.cy - o.h / 2;
+        layoutObject(o);
+      }
+    }
   };
-  const up = () => {
+  const up = (ev) => {
+    if (!g.pointers.delete(ev.pointerId)) return;
+    if (g.pointers.size === 1) { beginDragFrom(g, [...g.pointers.values()][0]); return; }
+    if (g.pointers.size > 0) return;
     o.el.removeEventListener('pointermove', move);
     o.el.removeEventListener('pointerup', up);
     o.el.removeEventListener('pointercancel', up);
-    if (!moved && o.type === 'text' && wasSelected) startEditing(o);
+    gesture = null;
+    if (!g.moved && o.type === 'text' && g.wasSelected) startEditing(o);
   };
   o.el.addEventListener('pointermove', move);
   o.el.addEventListener('pointerup', up);
@@ -456,9 +509,11 @@ function startResize(e, o) {
   const up = () => {
     t.removeEventListener('pointermove', move);
     t.removeEventListener('pointerup', up);
+    t.removeEventListener('pointercancel', up);
   };
   t.addEventListener('pointermove', move);
   t.addEventListener('pointerup', up);
+  t.addEventListener('pointercancel', up);
 }
 
 /* ---------------- esportazione ---------------- */
@@ -618,15 +673,26 @@ function setupSigPad() {
   const end = () => (drawing = false);
   pad.addEventListener('pointerup', end);
   pad.addEventListener('pointercancel', end);
-  $('#sigClear').onclick = clear;
   $('#drawSig').onclick = () => { clear(); dlg.showModal(); };
-  $('#sigUse').onclick = async () => {
+  onTap($('#sigClear'), clear);
+  onTap($('#sigCancel'), () => dlg.close());
+  onTap($('#sigUse'), async () => {
     if (empty) { dlg.close(); return; }
     const png = trimCanvas(pad);
     dlg.close();
     await insertImage(png);
     toast('Firma inserita. Usa "★ Salva come mia firma" per ritrovarla la prossima volta.', 4000);
-  };
+  });
+}
+
+/* Su touch, dopo aver disegnato col dito alcuni browser perdono il primo "click":
+ * il pulsante risponde quindi già al tocco (pointerup), senza eseguire due volte. */
+function onTap(el, fn) {
+  let downOnMe = false, last = 0;
+  const run = () => { const now = Date.now(); if (now - last < 700) return; last = now; fn(); };
+  el.addEventListener('pointerdown', (e) => { downOnMe = e.pointerType !== 'mouse'; });
+  el.addEventListener('pointerup', (e) => { if (downOnMe && e.pointerType !== 'mouse') { downOnMe = false; run(); } });
+  el.addEventListener('click', (e) => { e.preventDefault(); run(); });
 }
 
 /* ---------------- eventi ---------------- */
@@ -662,6 +728,12 @@ function bind() {
 
   // clic su pagina: deseleziona o crea testo
   $('#pages').addEventListener('pointerdown', (e) => {
+    // secondo dito fuori dalla firma mentre la si tiene: diventa un pinch su di essa
+    if (gesture && gesture.pointers.size === 1 && e.pointerType === 'touch' && !e.target.closest('.obj')) {
+      e.preventDefault();
+      addGesturePointer(e);
+      return;
+    }
     const pageEl = e.target.closest('.page');
     if (pageEl) state.activePage = +pageEl.dataset.index;
     if (e.target.closest('.obj') || e.target.closest('.field')) return;

@@ -149,3 +149,50 @@ dialog h2 { margin: 0 0 10px; font-size: 18px; }
 #sigPad { border: 1px solid #c4c9d2; border-radius: 8px; touch-action: none; width: 600px; max-width: 100%; height: auto; background: #fff; cursor: crosshair; }
 .dialog-actions { display: flex; gap: 8px; margin-top: 12px; }
 .spacer { flex: 1; }
+
+/* ---------- touch: maniglie grandi ---------- */
+@media (pointer: coarse) {
+  .handle { width: 30px; height: 30px; border-width: 3px; }
+  .handle.resize { right: -17px; bottom: -17px; }
+  .handle.del { right: -17px; top: -17px; width: 30px; height: 30px; font-size: 20px; line-height: 24px; }
+  /* area di tocco ancora più ampia, invisibile */
+  .handle::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; }
+  .obj.selected { outline-width: 2px; }
+  .tip-desktop { display: none; }
+}
+@media (pointer: fine) { .tip-touch { display: none; } }
+
+/* ---------- schermi stretti: barra compatta su una riga ---------- */
+@media (max-width: 760px) {
+  .toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 6px 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .toolbar::-webkit-scrollbar { display: none; }
+  .brand { display: none; }
+  .group { flex: none; }
+  .group + .group { padding-left: 6px; border-left: 1px solid #e1e4ea; }
+  .group.right { margin-left: 0; }
+  .btn { padding: 8px 10px; font-size: 14px; }
+  #zoomLabel { display: none; }
+  /* Scarica sempre a portata di pollice */
+  #downloadBtn {
+    position: fixed;
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    padding: 13px 18px;
+    font-size: 16px;
+    border-radius: 28px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.3);
+    z-index: 60;
+  }
+  #pages { padding: 12px 6px 90px; gap: 14px; }
+  .drop { padding: 18px; }
+  .drop h1 { font-size: 20px; }
+  .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  dialog { padding: 14px; }
+}

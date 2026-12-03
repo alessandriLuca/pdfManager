@@ -16,6 +16,13 @@ Il PDF non viene mai caricato su un server: tutto avviene sul tuo computer.
 - Trascina un PDF sulla finestra per aprirlo, o un'immagine per inserirla.
 - `Canc` elimina l'elemento selezionato, `Esc` deseleziona.
 
+### Da smartphone
+
+- Firma col dito con **Disegna**, oppure prendi la foto della firma con **Immagine…** (+ **Sfondo trasparente**).
+- Sposta la firma con un dito, **ridimensionala con due dita** (pinch) o col pallino blu.
+- La barra in alto scorre di lato; **Scarica PDF** è sempre in basso a destra.
+- Su telefono `Ctrl+V` non c'è: usa Disegna o Immagine.
+
 > Nota: la firma inserita è un'immagine sul documento (firma "grafica"), non una firma digitale con certificato (PAdES/CAdES).
 
 ## Pubblicazione su GitHub Pages

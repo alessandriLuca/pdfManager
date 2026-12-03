@@ -2,7 +2,8 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title>PDF Manager – compila e firma</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -52,11 +53,12 @@
     <div id="empty" class="empty">
       <div class="drop">
         <h1>Compila e firma i tuoi PDF</h1>
-        <p>Trascina qui un PDF oppure <label class="link">sceglilo dal computer<input type="file" id="fileInput2" accept="application/pdf,.pdf" hidden></label>.</p>
+        <p>Trascina qui un PDF oppure <label class="link">sceglilo dai tuoi file<input type="file" id="fileInput2" accept="application/pdf,.pdf" hidden></label>.</p>
         <ul>
           <li>Se il PDF ha dei <b>campi modulo</b>, li compili direttamente.</li>
           <li>Con <b>T Testo</b> clicchi dove vuoi e scrivi.</li>
-          <li>Copia l'immagine della tua firma e premi <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>⌘</kbd>+<kbd>V</kbd> su Mac): appare sulla pagina, la trascini e la ridimensioni.</li>
+          <li class="tip-desktop">Copia l'immagine della tua firma e premi <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>⌘</kbd>+<kbd>V</kbd> su Mac): appare sulla pagina, la trascini e la ridimensioni.</li>
+          <li class="tip-touch">Firma con il dito con <b>Disegna</b>, oppure prendi la foto della firma con <b>Immagine…</b>. Spostala con un dito, ridimensionala con due dita (pinch) o col pallino blu.</li>
           <li>Con <b>★ Salva come mia firma</b> la ritrovi la prossima volta.</li>
         </ul>
         <p class="muted">Tutto avviene nel tuo browser: il PDF non viene caricato su nessun server.</p>
@@ -74,7 +76,7 @@
       <div class="dialog-actions">
         <button type="button" class="btn" id="sigClear">Cancella</button>
         <span class="spacer"></span>
-        <button value="cancel" class="btn">Annulla</button>
+        <button type="button" class="btn" id="sigCancel">Annulla</button>
         <button type="button" class="btn primary" id="sigUse">Usa firma</button>
       </div>
     </form>
