@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Manager – compila e firma</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="group">
+      <strong class="brand">PDF Manager</strong>
+      <label class="btn primary" title="Apri un PDF">
+        Apri PDF
+        <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
+      </label>
+    </div>
+
+    <div class="group needs-doc">
+      <button class="btn" id="textTool" title="Poi clicca sulla pagina dove vuoi scrivere">T&nbsp;Testo</button>
+      <input type="color" id="textColor" value="#000000" title="Colore del testo">
+      <button class="btn" id="fontDown" title="Testo più piccolo">A−</button>
+      <button class="btn" id="fontUp" title="Testo più grande">A+</button>
+    </div>
+
+    <div class="group needs-doc">
+      <button class="btn" id="insertSig" title="Inserisci la firma salvata nel browser">✍︎ La mia firma</button>
+      <button class="btn" id="drawSig" title="Disegna una firma con mouse o dito">Disegna</button>
+      <label class="btn" title="Carica l'immagine della firma da file">
+        Immagine…
+        <input type="file" id="imgInput" accept="image/*" hidden>
+      </label>
+    </div>
+
+    <div class="group needs-sel-img">
+      <button class="btn" id="removeBg" title="Rende trasparente lo sfondo bianco dell'immagine selezionata">Sfondo trasparente</button>
+      <button class="btn" id="saveSig" title="Salva l'immagine selezionata come tua firma (resta in questo browser)">★ Salva come mia firma</button>
+    </div>
+
+    <div class="group needs-doc right">
+      <button class="btn" id="zoomOut" title="Riduci">−</button>
+      <span id="zoomLabel">100%</span>
+      <button class="btn" id="zoomIn" title="Ingrandisci">+</button>
+      <label class="check" title="Trasforma i campi del modulo in testo fisso">
+        <input type="checkbox" id="flatten"> Appiattisci
+      </label>
+      <button class="btn primary" id="downloadBtn">⬇ Scarica PDF</button>
+    </div>
+  </header>
+
+  <main id="viewer">
+    <div id="empty" class="empty">
+      <div class="drop">
+        <h1>Compila e firma i tuoi PDF</h1>
+        <p>Trascina qui un PDF oppure <label class="link">sceglilo dal computer<input type="file" id="fileInput2" accept="application/pdf,.pdf" hidden></label>.</p>
+        <ul>
+          <li>Se il PDF ha dei <b>campi modulo</b>, li compili direttamente.</li>
+          <li>Con <b>T Testo</b> clicchi dove vuoi e scrivi.</li>
+          <li>Copia l'immagine della tua firma e premi <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>⌘</kbd>+<kbd>V</kbd> su Mac): appare sulla pagina, la trascini e la ridimensioni.</li>
+          <li>Con <b>★ Salva come mia firma</b> la ritrovi la prossima volta.</li>
+        </ul>
+        <p class="muted">Tutto avviene nel tuo browser: il PDF non viene caricato su nessun server.</p>
+      </div>
+    </div>
+    <div id="pages"></div>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <dialog id="sigDialog">
+    <form method="dialog">
+      <h2>Disegna la firma</h2>
+      <canvas id="sigPad" width="600" height="220"></canvas>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="sigClear">Cancella</button>
+        <span class="spacer"></span>
+        <button value="cancel" class="btn">Annulla</button>
+        <button type="button" class="btn primary" id="sigUse">Usa firma</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="vendor/pdf.min.js"></script>
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
