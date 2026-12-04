@@ -1102,7 +1102,7 @@ function bind() {
   $('#sigMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); renderSigList(); openPopover($('#sigMenu'), e.currentTarget); });
   $('#dlMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); openPopover($('#dlMenu'), e.currentTarget); });
   document.addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('.popover, #sigMenuBtn, #dlMenuBtn, #mergeMenuBtn')) closePopovers();
+    if (!e.target.closest('.popover, #sigMenuBtn, #dlMenuBtn, #mergeMenuBtn, #imgOptsBtn')) closePopovers();
   });
 
   // Ctrl+V: immagini (firma) o testo

@@ -1,6 +1,6 @@
 # PDF Manager
 
-Web app statica per **compilare, firmare, unire e comprimere PDF** direttamente nel browser.
+Web app statica per **compilare, firmare, unire, comprimere e convertire PDF** direttamente nel browser.
 Il PDF non viene mai caricato su un server: tutto avviene sul tuo dispositivo.
 
 👉 **https://alessandriluca.github.io/pdfManager/**
@@ -38,6 +38,12 @@ Tre livelli, tutto sul tuo dispositivo:
 | **Forte** | ogni pagina diventa un'immagine a 110 dpi (ideale per scansioni) | diventa immagine |
 
 Se il risultato non è più leggero dell'originale viene tenuto l'originale. Più file insieme si scaricano anche in un unico ZIP.
+
+## Converti (`#converti`)
+
+- **Immagini → PDF**: scegli formato pagina (A4, Lettera o *come la foto*), margine (nessuno, piccolo, grande) e orientamento (automatico, verticale, orizzontale). Le foto si aprono in Unisci per riordinarle e scaricare il PDF; le stesse opzioni sono anche lì, nel pulsante **Pagine foto**.
+- **PDF → Immagini**: ogni pagina in **JPG o PNG** a 72, 150 o 300 dpi. Anteprime cliccabili per scaricare una singola pagina, oppure tutte in uno ZIP.
+- Le scelte restano salvate nel browser.
 
 ## Scorciatoie in Firma
 

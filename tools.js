@@ -98,7 +98,7 @@ async function renderPageJpeg(page, dpi, quality) {
 }
 
 /* =================== sezioni (routing) =================== */
-const MODE_BY_HASH = { '': 'edit', '#': 'edit', '#firma': 'edit', '#unisci': 'merge', '#comprimi': 'compress' };
+const MODE_BY_HASH = { '': 'edit', '#': 'edit', '#firma': 'edit', '#unisci': 'merge', '#comprimi': 'compress', '#converti': 'convert' };
 
 function setMode(mode) {
   const prev = document.body.dataset.mode;
@@ -112,7 +112,7 @@ function setMode(mode) {
   } else if (prev !== 'edit' && state.pdf) {
     requestAnimationFrame(() => { updateCurrentPage(); positionObjbar(); });
   }
-  const titles = { edit: state.pdf ? state.fileName + ' – PDF Manager' : 'PDF Manager – compila e firma', merge: 'Unisci PDF – PDF Manager', compress: 'Comprimi PDF – PDF Manager' };
+  const titles = { edit: state.pdf ? state.fileName + ' – PDF Manager' : 'PDF Manager – compila e firma', merge: 'Unisci PDF – PDF Manager', compress: 'Comprimi PDF – PDF Manager', convert: 'Converti – PDF Manager' };
   document.title = titles[mode];
 }
 
@@ -123,6 +123,12 @@ function routeFromHash() {
 /* Riceve i file trascinati o scelti fuori dalla sezione giusta. */
 function toolsDrop(files) {
   const mode = document.body.dataset.mode;
+  if (mode === 'convert') {
+    const imgs = files.filter((f) => !isPdfFile(f) && isImageFile(f)), pdfs = files.filter(isPdfFile);
+    if (pdfs.length) { setConvDir('pdf2img'); addConvertFiles(pdfs); }
+    if (imgs.length) addMergeFiles(imgs);
+    return;
+  }
   if (mode === 'compress') {
     const pdfs = files.filter(isPdfFile);
     if (pdfs.length < files.length) toast('Comprimi accetta solo PDF', { type: 'info' });
@@ -194,6 +200,7 @@ function renderMerge() {
   const has = merge.pages.length > 0;
   view.classList.toggle('has-items', has);
   $('#mergeActions').hidden = !has;
+  $('#imgOptsBtn').hidden = ![...merge.sources.values()].some((x) => x.kind === 'image');
   $('#mergeHint').hidden = !has;
   // chip dei file
   const chips = $('#mergeFiles');
@@ -474,10 +481,18 @@ async function buildMerged(pages) {
     } else {
       let img = imgs.get(src.id);
       if (!img) { img = src.fmt === 'png' ? await out.embedPng(src.bytes) : await out.embedJpg(src.bytes); imgs.set(src.id, img); }
-      // pagina A4 orientata come la foto, foto adattata senza deformarla
-      const land = src.w > src.h;
-      const W = land ? 841.89 : 595.28, H = land ? 595.28 : 841.89;
-      const k = Math.min(W / src.w, H / src.h);
+      // pagina secondo le opzioni (formato, margine, orientamento), foto adattata senza deformarla
+      const m = +opts.margin || 0;
+      let W, H;
+      if (opts.size === 'fit') {
+        const k0 = (841.89 - 2 * m) / Math.max(src.w, src.h);
+        W = src.w * k0 + 2 * m; H = src.h * k0 + 2 * m;
+      } else {
+        const [a, b] = opts.size === 'letter' ? [612, 792] : [595.28, 841.89];
+        const land = opts.orient === 'landscape' || (opts.orient === 'auto' && src.w > src.h);
+        [W, H] = land ? [b, a] : [a, b];
+      }
+      const k = Math.min((W - 2 * m) / src.w, (H - 2 * m) / src.h);
       const w = src.w * k, h = src.h * k;
       const pg = out.addPage([W, H]);
       pg.drawImage(img, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
@@ -775,6 +790,159 @@ function renderComp() {
   } else $('#compTotal').textContent = '';
 }
 
+
+/* =================== OPZIONI (salvate nel browser) =================== */
+const OPTS_KEY = 'pdfmanager.opts';
+const opts = Object.assign({ size: 'a4', margin: '0', orient: 'auto', ifmt: 'jpg', dpi: '150' },
+  (() => { try { return JSON.parse(localStorage.getItem(OPTS_KEY)) || {}; } catch { return {}; } })());
+
+function bindOpts() {
+  const paint = () => $$('.seg.opts').forEach((seg) => seg.querySelectorAll('button').forEach((b) =>
+    b.classList.toggle('on', String(opts[seg.dataset.opt]) === b.dataset.v)));
+  paint();
+  $$('.seg.opts button').forEach((b) => b.addEventListener('click', () => {
+    const key = b.closest('.seg').dataset.opt;
+    if (String(opts[key]) === b.dataset.v) return;
+    opts[key] = b.dataset.v;
+    try { localStorage.setItem(OPTS_KEY, JSON.stringify(opts)); } catch {}
+    paint();
+    if (key === 'ifmt' || key === 'dpi') rerunConvert();
+  }));
+}
+
+/* =================== CONVERTI: PDF -> IMMAGINI =================== */
+const conv = { items: [], running: false, nextId: 1 };
+
+function setConvDir(dir) {
+  $('#convertView').dataset.dir = dir;
+  $$('.conv-tab').forEach((t) => t.classList.toggle('on', t.dataset.dir === dir));
+  try { localStorage.setItem('pdfmanager.convdir', dir); } catch {}
+}
+
+async function pdfToImages(bytes, name, { fmt, dpi }, onProgress) {
+  const pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+  const files = [];
+  const stem = baseName(name), pad = String(pdf.numPages).length;
+  for (let i = 1; i <= pdf.numPages; i++) {
+    onProgress?.((i - 1) / pdf.numPages);
+    const page = await pdf.getPage(i);
+    const v1 = page.getViewport({ scale: 1 });
+    let scale = dpi / 72;
+    const maxPx = 40e6;
+    if (v1.width * v1.height * scale * scale > maxPx) scale = Math.sqrt(maxPx / (v1.width * v1.height));
+    const vp = page.getViewport({ scale });
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: ctx, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE }).promise;
+    const data = await canvasToBytes(c, fmt === 'png' ? 'image/png' : 'image/jpeg', 0.92);
+    files.push({ name: `${stem}_pagina_${String(i).padStart(Math.max(2, pad), '0')}.${fmt}`, data, w: c.width, h: c.height });
+    c.width = c.height = 0;
+    page.cleanup();
+  }
+  pdf.destroy();
+  onProgress?.(1);
+  return files;
+}
+
+async function addConvertFiles(files) {
+  if (location.hash !== '#converti') location.hash = '#converti';
+  setConvDir('pdf2img');
+  for (const f of files) {
+    if (!isPdfFile(f)) continue;
+    conv.items.push({ id: conv.nextId++, name: f.name, bytes: new Uint8Array(await f.arrayBuffer()), status: 'wait' });
+  }
+  renderConv();
+  runConvert();
+}
+
+function rerunConvert() {
+  conv.items.forEach((it) => { if (it.status !== 'err') { it.status = 'wait'; it.files = null; } });
+  renderConv();
+  runConvert();
+}
+
+async function runConvert() {
+  if (conv.running) return;
+  conv.running = true;
+  try {
+    for (;;) {
+      const it = conv.items.find((x) => x.status === 'wait');
+      if (!it) break;
+      it.status = 'work'; it.progress = 0;
+      const want = { fmt: opts.ifmt, dpi: +opts.dpi };
+      it.key = want.fmt + want.dpi;
+      renderConv();
+      try {
+        const files = await pdfToImages(it.bytes, it.name, want, (f) => {
+          it.progress = f;
+          const bar = $(`#vrow-${it.id} .bar i`);
+          if (bar) bar.style.width = Math.round(f * 100) + '%';
+        });
+        if (!conv.items.includes(it) || it.key !== opts.ifmt + opts.dpi) continue;
+        it.files = files; it.fmt = want.fmt; it.status = 'done';
+      } catch (e) {
+        console.error(e);
+        it.status = 'err';
+        it.note = e?.name === 'PasswordException' ? 'protetto da password' : 'non riesco a convertirlo';
+      }
+      renderConv();
+    }
+  } finally { conv.running = false; }
+}
+
+function renderConv() {
+  const list = $('#convList');
+  list.innerHTML = '';
+  for (const it of conv.items) {
+    const row = document.createElement('div');
+    row.className = 'crow' + (it.shown ? '' : ' new');
+    it.shown = true;
+    row.id = 'vrow-' + it.id;
+    let info = `<span>${fmtSize(it.bytes.length)}</span>`, act = '';
+    if (it.status === 'done') {
+      const tot = it.files.reduce((n, f) => n + f.data.length, 0);
+      const n = it.files.length;
+      info = `<span>${n} ${n === 1 ? 'immagine' : 'immagini'} ${it.fmt.toUpperCase()}</span><span>${it.files[0].w}×${it.files[0].h} px</span><span>${fmtSize(tot)}</span>`;
+      act = `<button class="cta" data-act="dl">${icon(n === 1 ? 'download' : 'zip')}<span>${n === 1 ? 'Scarica' : 'Scarica ZIP'}</span></button>`;
+    } else if (it.status === 'err') info += `<span class="saving none">errore</span><span>${it.note}</span>`;
+    else info += `<span class="spin"></span><span>${it.status === 'work' ? 'conversione…' : 'in coda'}</span>`;
+    row.innerHTML = `${icon('image')}
+      <div class="cmain"><div class="cname"></div><div class="cinfo">${info}</div>
+      ${it.status === 'work' || it.status === 'wait' ? `<div class="bar"><i style="width:${Math.round((it.progress || 0) * 100)}%"></i></div>` : ''}
+      ${it.status === 'done' ? '<div class="conv-thumbs"></div>' : ''}</div>
+      <div class="cact">${act}<button class="tbtn icon ghost" data-act="rm" title="Togli">${icon('x')}</button></div>`;
+    row.querySelector('.cname').textContent = it.name;
+    if (it.status === 'done') {
+      const box = row.querySelector('.conv-thumbs');
+      it.files.slice(0, 8).forEach((f) => {
+        const img = document.createElement('img');
+        f.url ||= URL.createObjectURL(new Blob([f.data], { type: f.name.endsWith('png') ? 'image/png' : 'image/jpeg' }));
+        img.src = f.url; img.alt = f.name; img.title = 'Scarica ' + f.name;
+        img.addEventListener('click', () => downloadBlob(f.data, f.name, 'image/' + (it.fmt === 'png' ? 'png' : 'jpeg')));
+        box.append(img);
+      });
+      if (it.files.length > 8) box.insertAdjacentHTML('beforeend', `<span class="more">+${it.files.length - 8}</span>`);
+    }
+    row.querySelector('.cact').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.act === 'rm') {
+        it.files?.forEach((f) => f.url && URL.revokeObjectURL(f.url));
+        conv.items = conv.items.filter((x) => x !== it);
+        renderConv();
+      } else if (b.dataset.act === 'dl') {
+        if (it.files.length === 1) downloadBlob(it.files[0].data, it.files[0].name, 'image/' + (it.fmt === 'png' ? 'png' : 'jpeg'));
+        else downloadBlob(makeZip(it.files), baseName(it.name) + '_immagini.zip', 'application/zip');
+      }
+    });
+    list.append(row);
+  }
+  $('#convertView').classList.toggle('has-items', conv.items.length > 0);
+}
+
 /* =================== passaggio tra strumenti =================== */
 function openInEditor(bytes, name) {
   location.hash = '#firma';
@@ -786,12 +954,16 @@ function bindTools() {
   window.addEventListener('hashchange', routeFromHash);
   routeFromHash();
 
-  // card "Da foto a PDF": apre direttamente la scelta delle foto
-  $$('.tool-card[data-images]').forEach((a) => a.addEventListener('click', () => {
-    setTimeout(() => { const inp = $('#mergeAdd2'); inp.accept = 'image/*'; inp.click(); inp.accept = 'application/pdf,.pdf,image/*'; }, 50);
-  }));
-
   const pick = (sel, fn) => $(sel).addEventListener('change', (e) => { const f = [...e.target.files]; e.target.value = ''; fn(f); });
+  // card della home che portano a una delle due direzioni di Converti
+  $$('[data-dir]').forEach((el) => el.addEventListener('click', () => setConvDir(el.dataset.dir)));
+  setConvDir(localStorage.getItem('pdfmanager.convdir') || 'img2pdf');
+  bindOpts();
+  $$('.conv-tab').forEach((t) => t.addEventListener('click', () => setConvDir(t.dataset.dir)));
+  $('#imgOptsBtn').addEventListener('click', (e) => { e.stopPropagation(); openPopover($('#imgOptsMenu'), e.currentTarget); });
+  pick('#imgToPdfAdd', addMergeFiles);
+  pick('#pdfToImgAdd', addConvertFiles);
+
   pick('#mergeAdd', addMergeFiles);
   pick('#mergeAdd2', addMergeFiles);
   pick('#compressAdd', addCompressFiles);

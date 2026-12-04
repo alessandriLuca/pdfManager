@@ -60,6 +60,7 @@
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-zip" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M10 5h1M10 8h1M10 11h1M10 14h1v3h-1z"/></symbol>
     <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6L20 18M8.6 16.4L20 6"/></symbol>
+    <symbol id="i-convert" viewBox="0 0 24 24"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   </svg>
 
@@ -73,6 +74,7 @@
       <a class="mode" href="#firma" data-mode="edit" title="Compila e firma"><svg class="i"><use href="#i-sign"/></svg><span>Firma</span></a>
       <a class="mode" href="#unisci" data-mode="merge" title="Unisci e organizza"><svg class="i"><use href="#i-merge"/></svg><span>Unisci</span></a>
       <a class="mode" href="#comprimi" data-mode="compress" title="Comprimi"><svg class="i"><use href="#i-compress"/></svg><span>Comprimi</span></a>
+      <a class="mode" href="#converti" data-mode="convert" title="Converti immagini e PDF"><svg class="i"><use href="#i-convert"/></svg><span>Converti</span></a>
     </nav>
 
     <nav class="tools needs-doc edit-only" aria-label="Strumenti">
@@ -163,9 +165,14 @@
               <span><b>Comprimi</b><br><span>Riduci il peso dei PDF per mandarli via email.</span></span>
               <svg class="i go"><use href="#i-arrow"/></svg>
             </a>
-            <a class="tool-card" href="#unisci" data-images="1">
+            <a class="tool-card" href="#converti" data-dir="img2pdf">
               <svg class="i"><use href="#i-photos"/></svg>
-              <span><b>Da foto a PDF</b><br><span>Trasforma foto e scansioni del telefono in un unico PDF.</span></span>
+              <span><b>Immagini in PDF</b><br><span>Foto e scansioni del telefono in un unico PDF.</span></span>
+              <svg class="i go"><use href="#i-arrow"/></svg>
+            </a>
+            <a class="tool-card" href="#converti" data-dir="pdf2img">
+              <svg class="i"><use href="#i-image"/></svg>
+              <span><b>PDF in immagini</b><br><span>Ogni pagina in JPG o PNG, alla risoluzione che vuoi.</span></span>
               <svg class="i go"><use href="#i-arrow"/></svg>
             </a>
           </div>
@@ -189,6 +196,7 @@
           <p class="muted">Aggiungi PDF e foto, trascina le pagine per riordinarle, ruotale o eliminale. Poi scarica un unico PDF.</p>
         </div>
         <div class="tool-actions" id="mergeActions" hidden>
+          <button class="pbtn" id="imgOptsBtn" hidden aria-haspopup="true" title="Formato e margini delle pagine create dalle foto"><svg class="i"><use href="#i-photos"/></svg>Pagine foto</button>
           <label class="pbtn"><svg class="i"><use href="#i-plus"/></svg>Aggiungi file<input type="file" id="mergeAdd" accept="application/pdf,.pdf,image/*" multiple hidden></label>
           <div class="split">
             <button class="cta" id="mergeDl"><svg class="i"><use href="#i-download"/></svg><span>Scarica PDF</span></button>
@@ -257,6 +265,58 @@
       </div>
     </div>
   </section>
+
+  <!-- ============ CONVERTI ============ -->
+  <section id="convertView" class="tool-view convert-only">
+    <div class="tool-wrap narrow">
+      <div class="tool-head">
+        <div>
+          <h2>Converti</h2>
+          <p class="muted">Da immagini a PDF e da PDF a immagini, sul tuo dispositivo.</p>
+        </div>
+      </div>
+      <div class="conv-switch" role="tablist">
+        <button class="conv-tab" data-dir="img2pdf" role="tab"><svg class="i"><use href="#i-photos"/></svg>Immagini → PDF</button>
+        <button class="conv-tab" data-dir="pdf2img" role="tab"><svg class="i"><use href="#i-image"/></svg>PDF → Immagini</button>
+      </div>
+
+      <div class="conv-panel" data-panel="img2pdf">
+        <div class="opt-card">
+        <div class="opt-row"><span>Formato pagina</span><div class="seg opts" data-opt="size"><button data-v="a4">A4</button><button data-v="letter">Lettera</button><button data-v="fit">Come la foto</button></div></div>
+        <div class="opt-row"><span>Margine</span><div class="seg opts" data-opt="margin"><button data-v="0">Nessuno</button><button data-v="18">Piccolo</button><button data-v="42">Grande</button></div></div>
+        <div class="opt-row"><span>Orientamento</span><div class="seg opts" data-opt="orient"><button data-v="auto">Automatico</button><button data-v="portrait">Verticale</button><button data-v="landscape">Orizzontale</button></div></div>
+        </div>
+        <label class="dropzone tool-drop" id="imgDrop">
+          <input type="file" id="imgToPdfAdd" accept="image/*" multiple hidden>
+          <svg class="dz-icon"><use href="#i-photos"/></svg>
+          <span class="dz-title">Trascina qui le foto</span>
+          <span class="dz-sub">oppure <u>sceglile</u> · JPG, PNG, WEBP… anche più di una</span>
+        </label>
+        <p class="muted small center">Le foto si aprono in <b>Unisci</b>, dove puoi riordinarle, ruotarle e scaricare il PDF.</p>
+      </div>
+
+      <div class="conv-panel" data-panel="pdf2img">
+        <div class="opt-card">
+          <div class="opt-row"><span>Formato</span><div class="seg opts" data-opt="ifmt"><button data-v="jpg">JPG</button><button data-v="png">PNG</button></div></div>
+          <div class="opt-row"><span>Risoluzione</span><div class="seg opts" data-opt="dpi"><button data-v="72">Schermo · 72 dpi</button><button data-v="150">Normale · 150 dpi</button><button data-v="300">Stampa · 300 dpi</button></div></div>
+        </div>
+        <label class="dropzone tool-drop" id="pdfImgDrop">
+          <input type="file" id="pdfToImgAdd" accept="application/pdf,.pdf" multiple hidden>
+          <svg class="dz-icon"><use href="#i-fileup"/></svg>
+          <span class="dz-title">Trascina qui i PDF</span>
+          <span class="dz-sub">oppure <u>scegli i file</u></span>
+        </label>
+        <div class="comp-list" id="convList"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="popover" id="imgOptsMenu" hidden>
+    <div class="pop-head"><strong>Pagine create dalle foto</strong><span class="muted small">valgono per tutte le foto in Unisci</span></div>
+    <div class="opt-row"><span>Formato pagina</span><div class="seg opts" data-opt="size"><button data-v="a4">A4</button><button data-v="letter">Lettera</button><button data-v="fit">Come la foto</button></div></div>
+        <div class="opt-row"><span>Margine</span><div class="seg opts" data-opt="margin"><button data-v="0">Nessuno</button><button data-v="18">Piccolo</button><button data-v="42">Grande</button></div></div>
+        <div class="opt-row"><span>Orientamento</span><div class="seg opts" data-opt="orient"><button data-v="auto">Automatico</button><button data-v="portrait">Verticale</button><button data-v="landscape">Orizzontale</button></div></div>
+  </div>
 
   <div id="pagePill" class="page-pill needs-doc edit-only">1 / 1</div>
   <div id="placeHint" class="place-hint" hidden></div>
