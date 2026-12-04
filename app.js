@@ -1070,7 +1070,12 @@ function onTap(el, fn) {
 
 /* =================== eventi =================== */
 function bind() {
-  const onFile = (e) => { const f = e.target.files[0]; if (f) openPdf(f); e.target.value = ''; };
+  const onFile = (e) => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    if (files.length > 1) { location.hash = '#unisci'; toolsDrop(files); return; }
+    if (files[0]) openPdf(files[0]);
+  };
   $('#fileInput').addEventListener('change', onFile);
   $('#fileInput2').addEventListener('change', onFile);
 
@@ -1097,11 +1102,12 @@ function bind() {
   $('#sigMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); renderSigList(); openPopover($('#sigMenu'), e.currentTarget); });
   $('#dlMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); openPopover($('#dlMenu'), e.currentTarget); });
   document.addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('.popover, #sigMenuBtn, #dlMenuBtn')) closePopovers();
+    if (!e.target.closest('.popover, #sigMenuBtn, #dlMenuBtn, #mergeMenuBtn')) closePopovers();
   });
 
   // Ctrl+V: immagini (firma) o testo
   document.addEventListener('paste', async (e) => {
+    if (document.body.dataset.mode !== 'edit') return;
     const items = [...(e.clipboardData?.items || [])];
     const imgItem = items.find((it) => it.type.startsWith('image/'));
     if (imgItem) {
@@ -1199,6 +1205,8 @@ function bind() {
     const mod = e.ctrlKey || e.metaKey;
     const editing = isEditable(document.activeElement);
     const k = e.key.toLowerCase();
+    if (k === 'escape' && document.body.dataset.mode !== 'edit') { closePopovers(); return; }
+    if (document.body.dataset.mode !== 'edit') return;
     if (k === 'escape') {
       if ($('#sigDialog').open) return;
       finishEditing(); closePopovers(); setPlacing(null); select(null);
@@ -1239,9 +1247,18 @@ function bind() {
   window.addEventListener('drop', async (e) => {
     if (!hasFiles(e)) return;
     e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragover');
-    const f = e.dataTransfer.files[0];
+    const files = [...e.dataTransfer.files];
+    const f = files[0];
     if (!f) return;
-    if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) openPdf(f);
+    const isPdf = (x) => x.type === 'application/pdf' || /\.pdf$/i.test(x.name);
+    if (document.body.dataset.mode !== 'edit') { toolsDrop(files); return; }
+    // più file, o foto senza un PDF aperto: li mandiamo a "Unisci"
+    if (files.length > 1 || (!state.pdf && !isPdf(f) && f.type.startsWith('image/'))) {
+      location.hash = '#unisci';
+      toolsDrop(files);
+      return;
+    }
+    if (isPdf(f)) openPdf(f);
     else if (f.type.startsWith('image/')) {
       const pageEl = e.target.closest?.('.page');
       if (pageEl) state.activePage = +pageEl.dataset.index;

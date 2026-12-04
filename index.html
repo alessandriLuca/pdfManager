@@ -17,7 +17,7 @@
   </script>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-mode="edit">
   <!-- icone -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
@@ -52,15 +52,30 @@
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
     <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-merge" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="10" rx="1.5"/><path d="M7 13v3a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-3M12 18v3"/></symbol>
+    <symbol id="i-compress" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 10v3M12 17v.01M10 11.5l2 2 2-2"/></symbol>
+    <symbol id="i-photos" viewBox="0 0 24 24"><rect x="6" y="3" width="15" height="13" rx="2"/><path d="M3 7v11a2 2 0 0 0 2 2h12"/><circle cx="11" cy="8" r="1.6"/><path d="M21 13l-4-4-6 6"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-zip" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M10 5h1M10 8h1M10 11h1M10 14h1v3h-1z"/></symbol>
+    <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6L20 18M8.6 16.4L20 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   </svg>
 
   <header class="topbar">
-    <a class="brand" href="./" title="PDF Manager">
+    <a class="brand" href="#" title="PDF Manager">
       <svg class="logo"><use href="#i-logo"/></svg>
       <span>PDF <b>Manager</b></span>
     </a>
 
-    <nav class="tools needs-doc" aria-label="Strumenti">
+    <nav class="modes" aria-label="Sezioni">
+      <a class="mode" href="#firma" data-mode="edit" title="Compila e firma"><svg class="i"><use href="#i-sign"/></svg><span>Firma</span></a>
+      <a class="mode" href="#unisci" data-mode="merge" title="Unisci e organizza"><svg class="i"><use href="#i-merge"/></svg><span>Unisci</span></a>
+      <a class="mode" href="#comprimi" data-mode="compress" title="Comprimi"><svg class="i"><use href="#i-compress"/></svg><span>Comprimi</span></a>
+    </nav>
+
+    <nav class="tools needs-doc edit-only" aria-label="Strumenti">
       <div class="seg">
         <button class="tbtn" data-place="text" id="textTool" title="Testo (T) – poi clicca sulla pagina"><svg class="i"><use href="#i-text"/></svg><span>Testo</span></button>
         <button class="tbtn" data-place="check" id="checkTool" title="Spunta (V)"><svg class="i"><use href="#i-check"/></svg><span>Spunta</span></button>
@@ -77,17 +92,17 @@
     </nav>
 
     <div class="right">
-      <div class="seg needs-doc zoom">
+      <div class="seg needs-doc zoom edit-only">
         <button class="tbtn icon" id="zoomOut" title="Riduci (Ctrl −)">−</button>
         <button class="tbtn zoom-label" id="zoomLabel" title="Adatta alla larghezza">100%</button>
         <button class="tbtn icon" id="zoomIn" title="Ingrandisci (Ctrl +)">+</button>
       </div>
       <button class="tbtn icon ghost" id="themeBtn" title="Tema chiaro / scuro"><svg class="i only-light"><use href="#i-moon"/></svg><svg class="i only-dark"><use href="#i-sun"/></svg></button>
-      <label class="tbtn ghost" id="openBtn" title="Apri un altro PDF">
+      <label class="tbtn ghost edit-only" id="openBtn" title="Apri un altro PDF">
         <svg class="i"><use href="#i-folder"/></svg><span>Apri</span>
         <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
       </label>
-      <div class="split needs-doc">
+      <div class="split needs-doc edit-only">
         <button class="cta" id="downloadBtn" title="Scarica il PDF compilato (Ctrl+S)"><svg class="i"><use href="#i-download"/></svg><span>Scarica PDF</span></button>
         <button class="cta caret" id="dlMenuBtn" title="Opzioni di salvataggio" aria-haspopup="true"><svg class="i"><use href="#i-chev"/></svg></button>
       </div>
@@ -121,7 +136,7 @@
     <input type="text" id="outName" class="text-input" spellcheck="false">
   </div>
 
-  <div class="layout">
+  <div class="layout edit-only">
     <aside id="thumbs" class="thumbs needs-doc" aria-label="Pagine"></aside>
     <main id="viewer">
       <section id="empty" class="hero">
@@ -131,29 +146,28 @@
           <p class="lead">Campi modulo, testo, spunte e la tua firma con un semplice <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p>
 
           <label class="dropzone" id="dropzone">
-            <input type="file" id="fileInput2" accept="application/pdf,.pdf" hidden>
+            <input type="file" id="fileInput2" accept="application/pdf,.pdf" multiple hidden>
             <svg class="dz-icon"><use href="#i-fileup"/></svg>
             <span class="dz-title">Trascina qui il tuo PDF</span>
             <span class="dz-sub">oppure <u>sceglilo dai tuoi file</u></span>
           </label>
 
-          <div class="features">
-            <div class="feat">
-              <svg class="i"><use href="#i-form"/></svg>
-              <h3>Campi modulo</h3>
-              <p>Se il PDF ha campi compilabili li riempi direttamente. Altrimenti scrivi dove vuoi.</p>
-            </div>
-            <div class="feat">
-              <svg class="i"><use href="#i-sign"/></svg>
-              <h3>La tua firma</h3>
-              <p class="tip-desktop">Copiala e premi <kbd>Ctrl</kbd>+<kbd>V</kbd>, oppure disegnala. Salvala e riusala quando vuoi.</p>
-              <p class="tip-touch">Disegnala col dito o caricane la foto. Ridimensionala con due dita.</p>
-            </div>
-            <div class="feat">
-              <svg class="i"><use href="#i-shield"/></svg>
-              <h3>Privata</h3>
-              <p>Il documento non lascia mai il tuo dispositivo: niente server, niente account.</p>
-            </div>
+          <div class="tool-cards">
+            <a class="tool-card" href="#unisci">
+              <svg class="i"><use href="#i-merge"/></svg>
+              <span><b>Unisci e organizza</b><br><span>Più PDF in uno, riordina, ruota, elimina o estrai pagine.</span></span>
+              <svg class="i go"><use href="#i-arrow"/></svg>
+            </a>
+            <a class="tool-card" href="#comprimi">
+              <svg class="i"><use href="#i-compress"/></svg>
+              <span><b>Comprimi</b><br><span>Riduci il peso dei PDF per mandarli via email.</span></span>
+              <svg class="i go"><use href="#i-arrow"/></svg>
+            </a>
+            <a class="tool-card" href="#unisci" data-images="1">
+              <svg class="i"><use href="#i-photos"/></svg>
+              <span><b>Da foto a PDF</b><br><span>Trasforma foto e scansioni del telefono in un unico PDF.</span></span>
+              <svg class="i go"><use href="#i-arrow"/></svg>
+            </a>
           </div>
 
           <div class="shortcuts tip-desktop">
@@ -166,7 +180,85 @@
     </main>
   </div>
 
-  <div id="pagePill" class="page-pill needs-doc">1 / 1</div>
+  <!-- ============ UNISCI E ORGANIZZA ============ -->
+  <section id="mergeView" class="tool-view merge-only">
+    <div class="tool-wrap">
+      <div class="tool-head">
+        <div>
+          <h2>Unisci e organizza</h2>
+          <p class="muted">Aggiungi PDF e foto, trascina le pagine per riordinarle, ruotale o eliminale. Poi scarica un unico PDF.</p>
+        </div>
+        <div class="tool-actions" id="mergeActions" hidden>
+          <label class="pbtn"><svg class="i"><use href="#i-plus"/></svg>Aggiungi file<input type="file" id="mergeAdd" accept="application/pdf,.pdf,image/*" multiple hidden></label>
+          <div class="split">
+            <button class="cta" id="mergeDl"><svg class="i"><use href="#i-download"/></svg><span>Scarica PDF</span></button>
+            <button class="cta caret" id="mergeMenuBtn" title="Altre opzioni" aria-haspopup="true"><svg class="i"><use href="#i-chev"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <label class="dropzone tool-drop" id="mergeDrop">
+        <input type="file" id="mergeAdd2" accept="application/pdf,.pdf,image/*" multiple hidden>
+        <svg class="dz-icon"><use href="#i-merge"/></svg>
+        <span class="dz-title">Trascina qui i PDF e le foto</span>
+        <span class="dz-sub">oppure <u>scegli i file</u> · puoi sceglierne più di uno</span>
+      </label>
+
+      <div class="file-chips" id="mergeFiles"></div>
+      <div class="sel-bar" id="mergeSelBar" hidden>
+        <span id="mergeSelCount">0 selezionate</span>
+        <span class="spacer"></span>
+        <button class="obtn" id="selRotate"><svg class="i"><use href="#i-rotate"/></svg><span>Ruota</span></button>
+        <button class="obtn" id="selExtract"><svg class="i"><use href="#i-scissors"/></svg><span>Estrai in un PDF</span></button>
+        <button class="obtn danger" id="selDelete"><svg class="i"><use href="#i-trash"/></svg><span>Elimina</span></button>
+        <button class="obtn" id="selNone" title="Deseleziona"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="page-grid" id="mergeGrid"></div>
+      <p class="grid-hint muted small" id="mergeHint" hidden>
+        <span class="tip-desktop">Clic per selezionare (Shift per un intervallo) · trascina per spostare</span>
+        <span class="tip-touch">Tocca per selezionare · trascina dalla maniglia ⠿ per spostare</span>
+      </p>
+    </div>
+  </section>
+
+  <div class="popover narrow" id="mergeMenu" hidden>
+    <button class="menu-item" id="mergeZip"><svg class="i"><use href="#i-zip"/></svg><span><b>Ogni pagina un PDF</b><br><span class="muted small">scarica uno ZIP con le pagine separate</span></span></button>
+    <button class="menu-item" id="mergeToSign"><svg class="i"><use href="#i-sign"/></svg><span><b>Apri in Firma</b><br><span class="muted small">compila e firma il PDF unito</span></span></button>
+    <button class="menu-item" id="mergeToCompress"><svg class="i"><use href="#i-compress"/></svg><span><b>Unisci e comprimi</b><br><span class="muted small">manda il PDF unito a Comprimi</span></span></button>
+    <button class="menu-item danger" id="mergeClear"><svg class="i"><use href="#i-trash"/></svg><span><b>Ricomincia</b><br><span class="muted small">togli tutti i file</span></span></button>
+  </div>
+
+  <!-- ============ COMPRIMI ============ -->
+  <section id="compressView" class="tool-view compress-only">
+    <div class="tool-wrap narrow">
+      <div class="tool-head">
+        <div>
+          <h2>Comprimi PDF</h2>
+          <p class="muted">Riduci il peso dei PDF direttamente sul tuo dispositivo. Scegli quanto comprimere:</p>
+        </div>
+      </div>
+      <div class="levels" role="radiogroup">
+        <label class="level"><input type="radio" name="level" value="light"><span><b>Leggera</b><span>Qualità identica. Riorganizza e ripulisce il file.</span></span></label>
+        <label class="level"><input type="radio" name="level" value="medium" checked><span><b>Consigliata</b><span>Ottimizza le immagini. Il testo resta perfetto e selezionabile.</span></span></label>
+        <label class="level"><input type="radio" name="level" value="strong"><span><b>Forte</b><span>Per scansioni pesanti: ogni pagina diventa un'immagine leggera.</span></span></label>
+      </div>
+      <label class="dropzone tool-drop" id="compressDrop">
+        <input type="file" id="compressAdd" accept="application/pdf,.pdf" multiple hidden>
+        <svg class="dz-icon"><use href="#i-compress"/></svg>
+        <span class="dz-title">Trascina qui i PDF da comprimere</span>
+        <span class="dz-sub">oppure <u>scegli i file</u></span>
+      </label>
+      <div class="comp-list" id="compList"></div>
+      <div class="comp-foot" id="compFoot" hidden>
+        <span id="compTotal" class="muted"></span>
+        <span class="spacer"></span>
+        <button class="pbtn" id="compClear"><svg class="i"><use href="#i-trash"/></svg>Svuota</button>
+        <button class="cta" id="compZip"><svg class="i"><use href="#i-zip"/></svg><span>Scarica tutti (ZIP)</span></button>
+      </div>
+    </div>
+  </section>
+
+  <div id="pagePill" class="page-pill needs-doc edit-only">1 / 1</div>
   <div id="placeHint" class="place-hint" hidden></div>
 
   <!-- barra contestuale dell'oggetto selezionato -->
@@ -191,7 +283,7 @@
     </div>
   </div>
 
-  <div id="dragShade" class="drag-shade"><div><svg class="i"><use href="#i-fileup"/></svg>Rilascia per aprire</div></div>
+  <div id="dragShade" class="drag-shade"><div><svg class="i"><use href="#i-fileup"/></svg>Rilascia qui i file</div></div>
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <dialog id="sigDialog">
@@ -220,5 +312,6 @@
   <script src="vendor/pdf.min.js"></script>
   <script src="vendor/pdf-lib.min.js"></script>
   <script src="app.js"></script>
+  <script src="tools.js"></script>
 </body>
 </html>

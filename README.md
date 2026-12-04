@@ -1,6 +1,6 @@
 # PDF Manager
 
-Web app statica per **compilare e firmare PDF** direttamente nel browser.
+Web app statica per **compilare, firmare, unire e comprimere PDF** direttamente nel browser.
 Il PDF non viene mai caricato su un server: tutto avviene sul tuo dispositivo.
 
 👉 **https://alessandriluca.github.io/pdfManager/**
@@ -19,7 +19,27 @@ Il PDF non viene mai caricato su un server: tutto avviene sul tuo dispositivo.
 - Funziona anche da **smartphone**: barra compatta, pulsanti grandi, pinch per ridimensionare.
 - Le pagine vengono disegnate solo quando servono: va liscio anche con PDF lunghi.
 
-### Scorciatoie
+## Unisci e organizza (`#unisci`)
+
+- Aggiungi **più PDF e foto** (anche dal telefono: l'orientamento delle foto viene corretto).
+- Vedi tutte le pagine in griglia: **trascinale** per riordinarle (col dito dalla maniglia ⠿), **ruotale**, **duplicale**, **eliminale**.
+- Seleziona pagine (clic, Shift+clic, Ctrl+A) per ruotarle, eliminarle o **estrarle** in un nuovo PDF.
+- Scarica un unico PDF, oppure **uno ZIP con ogni pagina separata**, o manda il risultato a Firma / Comprimi.
+- Le foto diventano pagine A4 orientate come la foto.
+
+## Comprimi (`#comprimi`)
+
+Tre livelli, tutto sul tuo dispositivo:
+
+| Livello | Cosa fa | Testo |
+|---|---|---|
+| **Leggera** | riorganizza il file e toglie i metadati | intatto |
+| **Consigliata** | ricomprime le immagini in JPEG più leggeri (max 1700 px) | intatto e selezionabile |
+| **Forte** | ogni pagina diventa un'immagine a 110 dpi (ideale per scansioni) | diventa immagine |
+
+Se il risultato non è più leggero dell'originale viene tenuto l'originale. Più file insieme si scaricano anche in un unico ZIP.
+
+## Scorciatoie in Firma
 
 | Tasto | Azione |
 |---|---|
